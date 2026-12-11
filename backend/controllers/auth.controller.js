@@ -140,7 +140,7 @@ export const registerUser = asyncHandler(async (req, res) => {
 // function to verify email by verifying otp
 export const verifyEmail = asyncHandler(async(req,res) => {
   // extract email and otp send by user
-  const {email , userOtp} = req.body;
+  const {email , otp:userOtp} = req.body;
 
   //validate required fields
   if(!email?.trim() || !userOtp){
@@ -338,7 +338,7 @@ export const resendOtp = asyncHandler(async(req,res) => {
 
 //function to login the user
 export const loginUser = asyncHandler(async (req, res) => {
-  const { email, enteredPassword } = req.body;
+  const { email, password:enteredPassword } = req.body;
 
   // 1. Validate required fields
   if (
@@ -359,7 +359,7 @@ export const loginUser = asyncHandler(async (req, res) => {
   // 3. Find the user
   const userExist = await User.findOne({
     email: normalizedEmail
-  });
+  }).select("+passwordHash");
 
   if (!userExist) {
     return res.status(401).json({
@@ -390,7 +390,7 @@ export const loginUser = asyncHandler(async (req, res) => {
   }
 
   // 6. Generate JWT
-  const token = generateJwtToken(userExist._id);
+  const token = await generateJwtToken(userExist._id);
 
   // 7. Set the cookie
   res.cookie("accessToken", token, {
@@ -435,7 +435,8 @@ export const logoutUser = asyncHandler(async (req, res) => {
 //funtion to return current user 
 export const getCurrentUser = asyncHandler(async (req, res) => {
     const user = await User.findById(req.user.userId)
-        .select("-passwordHash");
+        .select("_id name role")
+        .lean();
 
     if (!user) {
         const error = new Error("User not found.");
@@ -582,7 +583,7 @@ export const forgotPassword = asyncHandler(async(req,res) => {
 export const verifyResetOtp = asyncHandler(async (req, res) => {
 
   // Extract email and OTP from request body
-  const { email, enteredOtp } = req.body;
+  const { email, otp:enteredOtp } = req.body;
 
   // Validate required fields
   if (!email?.trim() || !enteredOtp?.trim()) {
@@ -723,7 +724,7 @@ export const verifyResetOtp = asyncHandler(async (req, res) => {
 export const setNewPassword = asyncHandler(async (req, res) => {
 
   // Extract reset token and new password
-  const { resetToken, newPassword } = req.body;
+  const { newPassword,resetToken } = req.body;
 
   // Validate required fields
   if (!resetToken?.trim() || !newPassword?.trim()) {
@@ -786,7 +787,7 @@ export const setNewPassword = asyncHandler(async (req, res) => {
   }
 
   // Find the user associated with the password reset record
-  const user = await User.findById(passwordResetRecord.userId);
+  const user = await User.findById(passwordResetRecord.userId).select("+passwordHash");
 
   if (!user) {
     await passwordResetRecord.deleteOne();

@@ -16,7 +16,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "seed:colleges": "node scripts/seedColleges.js",
+    "clear:users": "node scripts/clearUsers.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

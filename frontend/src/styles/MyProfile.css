@@ -1,0 +1,346 @@
+
+/* ==============================
+   My Profile Page
+================================ */
+
+.my-profile-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 30px 24px;
+    color: #1e293b;
+}
+
+.my-profile-page > h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.my-profile-page > p {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+/* ==============================
+   Profile Header
+================================ */
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 25px;
+    margin-bottom: 25px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.profile-avatar {
+    flex-shrink: 0;
+}
+
+.profile-avatar img,
+.avatar-placeholder {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e0e7ff;
+    color: #4338ca;
+    font-size: 40px;
+    font-weight: 700;
+}
+
+.profile-header h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.profile-header p {
+    color: #64748b;
+    margin: 4px 0;
+    font-size: 14px;
+}
+
+/* ==============================
+   Profile Sections
+================================ */
+
+.profile-section {
+    background: #ffffff;
+    padding: 24px;
+    margin-bottom: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.profile-section h2 {
+    font-size: 19px;
+    font-weight: 650;
+    margin-bottom: 20px;
+    color: #1e293b;
+}
+
+.profile-section label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 7px;
+}
+
+.profile-section section {
+    margin-bottom: 15px;
+}
+
+.profile-section > div:not(.section-heading) {
+    margin-bottom: 16px;
+}
+
+.profile-section p {
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ==============================
+   Section Heading
+================================ */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    margin-bottom: 0;
+}
+
+/* ==============================
+   Form Elements
+================================ */
+
+.profile-section form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.profile-section input,
+.profile-section textarea,
+.availability-slot select,
+.availability-slot input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.profile-section textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.profile-section input:focus,
+.profile-section textarea:focus,
+.availability-slot select:focus,
+.availability-slot input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.profile-section small {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* ==============================
+   Buttons
+================================ */
+
+.my-profile-page button {
+    padding: 10px 17px;
+    border: none;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.my-profile-page button:hover:not(:disabled) {
+    background: #4338ca;
+    transform: translateY(-1px);
+}
+
+.my-profile-page button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.profile-section form button[type="button"],
+.availability-slot button {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.profile-section form button[type="button"]:hover:not(:disabled),
+.availability-slot button:hover:not(:disabled) {
+    background: #cbd5e1;
+}
+
+/* ==============================
+   Teaching Skills
+================================ */
+
+.skill-item {
+    padding: 15px;
+    margin-bottom: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.skill-item h3 {
+    font-size: 16px;
+    color: #4338ca;
+    margin-bottom: 8px;
+}
+
+.skill-item p {
+    margin: 5px 0;
+}
+
+/* ==============================
+   Availability
+================================ */
+
+.availability-slot {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr auto;
+    align-items: end;
+    gap: 12px;
+    padding: 15px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.availability-slot > div {
+    min-width: 0;
+}
+
+.availability-slot label {
+    margin-bottom: 7px;
+}
+
+.availability-slot button {
+    white-space: nowrap;
+}
+
+/* ==============================
+   Status Messages
+================================ */
+
+.error-message,
+.success-message {
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.error-message {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.success-message {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+/* ==============================
+   Responsive Design
+================================ */
+
+@media (max-width: 700px) {
+    .my-profile-page {
+        padding: 20px 14px;
+    }
+
+    .profile-header {
+        padding: 18px;
+        gap: 15px;
+    }
+
+    .profile-avatar img,
+    .avatar-placeholder {
+        width: 80px;
+        height: 80px;
+    }
+
+    .avatar-placeholder {
+        font-size: 30px;
+    }
+
+    .profile-header h2 {
+        font-size: 19px;
+    }
+
+    .profile-section {
+        padding: 18px;
+    }
+
+    .availability-slot {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .availability-slot select {
+        grid-column: 1 / -1;
+    }
+
+    .availability-slot button {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 420px) {
+    .profile-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .my-profile-page button {
+        max-width: 100%;
+    }
+}

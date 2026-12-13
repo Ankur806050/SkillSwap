@@ -70,28 +70,27 @@ const userSchema = new mongoose.Schema(
     },
 
     // Skills the user can teach
-    teachSkills: [
-      {
-        topic: {
+    teachSkills: [{
+      subjectId: {
           type: String,
-          required: true,
-          trim: true,
-        },
-
-        level: {
+          required: true
+      },
+      topicId: {
+          type: String,
+          required: true
+      },
+      level: {
           type: String,
           enum: ["beginner", "intermediate", "advanced"],
-          required: true,
-        },
-
-        description: {
+          required: true
+      },
+      description: {
           type: String,
           trim: true,
           maxlength: 300,
-          default: "",
-        },
-      },
-    ],
+          default: ""
+      }
+    }],
 
     // Languages the user can communicate in
     languages: {

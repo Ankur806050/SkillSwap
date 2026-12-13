@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import api from "../api/axios";
+import { useSkillCatalogue } from "../context/SkillCatalogueContext";
 import "../styles/MyProfile.css";
 
 // Days of the week: JavaScript convention (Sunday = 0)
@@ -14,7 +15,7 @@ const days = [
     "Saturday"
 ];
 
-// Convert minutes (e.g. 600) into time format (10:00)
+// Convert minutes into HH:MM format
 const minutesToTime = (minutes) => {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
@@ -22,7 +23,7 @@ const minutesToTime = (minutes) => {
     return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
 };
 
-// Convert time format (10:00) into minutes (600)
+// Convert HH:MM into minutes
 const timeToMinutes = (time) => {
     const [hours, minutes] = time.split(":").map(Number);
     return hours * 60 + minutes;
@@ -35,6 +36,14 @@ const getProfileForm = (user) => ({
     languages: (user.languages || []).join(", ")
 });
 
+// Initial teaching skill form
+const initialSkillForm = {
+    subjectId: "",
+    topicId: "",
+    level: "beginner",
+    description: ""
+};
+
 const MyProfile = () => {
     const [profile, setProfile] = useState(null);
 
@@ -46,6 +55,19 @@ const MyProfile = () => {
 
     const [availability, setAvailability] = useState([]);
 
+    // Teaching skills form state
+    const [skillForm, setSkillForm] = useState(initialSkillForm);
+    const [editingSkillId, setEditingSkillId] = useState(null);
+    const [showSkillForm, setShowSkillForm] = useState(false);
+
+    // Shared catalogue from Context
+    const {
+        catalogue,
+        loadingCatalogue,
+        catalogueError,
+        refreshCatalogue
+    } = useSkillCatalogue();
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -55,6 +77,8 @@ const MyProfile = () => {
 
     const [savingProfile, setSavingProfile] = useState(false);
     const [savingAvailability, setSavingAvailability] = useState(false);
+    const [savingSkill, setSavingSkill] = useState(false);
+    const [deletingSkillId, setDeletingSkillId] = useState(null);
 
     // Fetch logged-in user's profile
     const fetchProfile = async () => {
@@ -224,6 +248,184 @@ const MyProfile = () => {
         setError("");
     };
 
+    // Find topics belonging to the selected subject
+    const selectedSubject = catalogue.find(
+        (subject) => subject.id === skillForm.subjectId
+    );
+
+    const availableTopics = selectedSubject?.topics || [];
+
+    // Handle teaching skill form changes
+    const handleSkillFormChange = (e) => {
+        const { name, value } = e.target;
+
+        setSkillForm((prev) => {
+            if (name === "subjectId") {
+                return {
+                    ...prev,
+                    subjectId: value,
+                    topicId: ""
+                };
+            }
+
+            return {
+                ...prev,
+                [name]: value
+            };
+        });
+    };
+
+    // Open form for adding a new skill
+    const handleAddSkillClick = () => {
+        setError("");
+        setSuccess("");
+        setEditingSkillId(null);
+        setSkillForm(initialSkillForm);
+        setShowSkillForm(true);
+    };
+
+    // Open form for editing an existing skill
+    const handleEditSkillClick = (skill) => {
+        setError("");
+        setSuccess("");
+
+        setSkillForm({
+            subjectId: skill.subjectId,
+            topicId: skill.topicId,
+            level: skill.level,
+            description: skill.description || ""
+        });
+
+        setEditingSkillId(skill._id);
+        setShowSkillForm(true);
+    };
+
+    // Cancel teaching skill form
+    const handleCancelSkillForm = () => {
+        setSkillForm(initialSkillForm);
+        setEditingSkillId(null);
+        setShowSkillForm(false);
+        setError("");
+    };
+
+    // Add or update a teaching skill
+    const handleSkillSubmit = async (e) => {
+        e.preventDefault();
+
+        try {
+            setSavingSkill(true);
+            setError("");
+            setSuccess("");
+
+            let response;
+
+            if (editingSkillId) {
+                response = await api.patch(
+                    `/users/me/teach-skills/${editingSkillId}`,
+                    skillForm
+                );
+
+                const updatedSkill = response.data.data;
+
+                setProfile((prev) => ({
+                    ...prev,
+                    teachSkills: prev.teachSkills.map((skill) =>
+                        skill._id === editingSkillId
+                            ? updatedSkill
+                            : skill
+                    )
+                }));
+
+                setSuccess("Teaching skill updated successfully.");
+            } else {
+                response = await api.post(
+                    "/users/me/teach-skills",
+                    skillForm
+                );
+
+                const addedSkill = response.data.data;
+
+                setProfile((prev) => ({
+                    ...prev,
+                    teachSkills: [
+                        ...(prev.teachSkills || []),
+                        addedSkill
+                    ]
+                }));
+
+                setSuccess("Teaching skill added successfully.");
+            }
+
+            setSkillForm(initialSkillForm);
+            setEditingSkillId(null);
+            setShowSkillForm(false);
+
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to save teaching skill."
+            );
+        } finally {
+            setSavingSkill(false);
+        }
+    };
+
+    // Delete a teaching skill
+    const handleDeleteSkill = async (skillId) => {
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this teaching skill?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setDeletingSkillId(skillId);
+            setError("");
+            setSuccess("");
+
+            await api.delete(
+                `/users/me/teach-skills/${skillId}`
+            );
+
+            setProfile((prev) => ({
+                ...prev,
+                teachSkills: prev.teachSkills.filter(
+                    (skill) => skill._id !== skillId
+                )
+            }));
+
+            if (editingSkillId === skillId) {
+                handleCancelSkillForm();
+            }
+
+            setSuccess("Teaching skill deleted successfully.");
+
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to delete teaching skill."
+            );
+        } finally {
+            setDeletingSkillId(null);
+        }
+    };
+
+    // Resolve subject and topic names from catalogue
+    const getSkillNames = (skill) => {
+        const subject = catalogue.find(
+            (item) => item.id === skill.subjectId
+        );
+
+        const topic = subject?.topics.find(
+            (item) => item.id === skill.topicId
+        );
+
+        return {
+            subjectName: subject?.name || "Unknown subject",
+            topicName: topic?.name || "Unknown topic"
+        };
+    };
+
     if (loading) {
         return <p>Loading your profile...</p>;
     }
@@ -321,7 +523,7 @@ const MyProfile = () => {
 
             </section>
 
-            {/* Editable profile details */}
+            {/* About Me */}
             <section className="profile-section">
 
                 <div className="section-heading">
@@ -429,32 +631,247 @@ const MyProfile = () => {
 
             </section>
 
-            {/* Teaching skills - currently read only */}
+            {/* Teaching Skills CRUD */}
             <section className="profile-section">
 
-                <h2>Teaching Skills</h2>
+                <div className="section-heading">
+                    <h2>Teaching Skills</h2>
 
-                {profile.teachSkills?.length > 0 ? (
+                    {!showSkillForm && (
+                        <button
+                            type="button"
+                            onClick={handleAddSkillClick}
+                            disabled={
+                                loadingCatalogue ||
+                                !!catalogueError ||
+                                (profile.teachSkills?.length || 0) >= 10
+                            }
+                        >
+                            + Add Skill
+                        </button>
+                    )}
+                </div>
 
-                    profile.teachSkills.map((skill, index) => (
-                        <div key={index} className="skill-item">
-                            <h3>{skill.topic}</h3>
-                            <p>Level: {skill.level}</p>
-                            <p>
-                                {skill.description ||
-                                    "No description provided."}
-                            </p>
-                        </div>
-                    ))
-
+                {loadingCatalogue ? (
+                    <p>Loading skill catalogue...</p>
+                ) : catalogueError ? (
+                    <div>
+                        <p role="alert">{catalogueError}</p>
+                        <button
+                            type="button"
+                            onClick={refreshCatalogue}
+                        >
+                            Retry Loading Catalogue
+                        </button>
+                    </div>
                 ) : (
-                    <p>You haven't added any teaching skills yet.</p>
-                )}
+                    <>
+                        {showSkillForm && (
+                            <form onSubmit={handleSkillSubmit}>
 
-                <small>
-                    Teaching skill editing will be added after the backend
-                    update endpoint is implemented.
-                </small>
+                                <h3>
+                                    {editingSkillId
+                                        ? "Edit Teaching Skill"
+                                        : "Add Teaching Skill"}
+                                </h3>
+
+                                {/* Subject */}
+                                <div>
+                                    <label htmlFor="subjectId">
+                                        Subject
+                                    </label>
+
+                                    <select
+                                        id="subjectId"
+                                        name="subjectId"
+                                        value={skillForm.subjectId}
+                                        onChange={handleSkillFormChange}
+                                        required
+                                    >
+                                        <option value="">
+                                            Select Subject
+                                        </option>
+
+                                        {catalogue.map((subject) => (
+                                            <option
+                                                key={subject.id}
+                                                value={subject.id}
+                                            >
+                                                {subject.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                {/* Topic */}
+                                <div>
+                                    <label htmlFor="topicId">
+                                        Topic
+                                    </label>
+
+                                    <select
+                                        id="topicId"
+                                        name="topicId"
+                                        value={skillForm.topicId}
+                                        onChange={handleSkillFormChange}
+                                        disabled={!skillForm.subjectId}
+                                        required
+                                    >
+                                        <option value="">
+                                            Select Topic
+                                        </option>
+
+                                        {availableTopics.map((topic) => (
+                                            <option
+                                                key={topic.id}
+                                                value={topic.id}
+                                            >
+                                                {topic.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                {/* Level */}
+                                <div>
+                                    <label htmlFor="level">
+                                        Proficiency Level
+                                    </label>
+
+                                    <select
+                                        id="level"
+                                        name="level"
+                                        value={skillForm.level}
+                                        onChange={handleSkillFormChange}
+                                        required
+                                    >
+                                        <option value="beginner">
+                                            Beginner
+                                        </option>
+
+                                        <option value="intermediate">
+                                            Intermediate
+                                        </option>
+
+                                        <option value="advanced">
+                                            Advanced
+                                        </option>
+                                    </select>
+                                </div>
+
+                                {/* Description */}
+                                <div>
+                                    <label htmlFor="description">
+                                        Description (Optional)
+                                    </label>
+
+                                    <textarea
+                                        id="description"
+                                        name="description"
+                                        value={skillForm.description}
+                                        onChange={handleSkillFormChange}
+                                        maxLength={300}
+                                        rows={3}
+                                        placeholder="Describe what you can teach..."
+                                    />
+
+                                    <small>
+                                        {skillForm.description.length}/300 characters
+                                    </small>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={savingSkill}
+                                >
+                                    {savingSkill
+                                        ? "Saving..."
+                                        : editingSkillId
+                                            ? "Update Skill"
+                                            : "Add Skill"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={handleCancelSkillForm}
+                                    disabled={savingSkill}
+                                >
+                                    Cancel
+                                </button>
+
+                            </form>
+                        )}
+
+                        {/* Existing skills */}
+                        {profile.teachSkills?.length > 0 ? (
+
+                            <div className="skills-list">
+
+                                {profile.teachSkills.map((skill) => {
+                                    const {
+                                        subjectName,
+                                        topicName
+                                    } = getSkillNames(skill);
+
+                                    return (
+                                        <div
+                                            key={skill._id}
+                                            className="skill-item"
+                                        >
+                                            <h3>{topicName}</h3>
+
+                                            <p>
+                                                <strong>Subject:</strong>{" "}
+                                                {subjectName}
+                                            </p>
+
+                                            <p>
+                                                <strong>Level:</strong>{" "}
+                                                {skill.level}
+                                            </p>
+
+                                            <p>
+                                                {skill.description ||
+                                                    "No description provided."}
+                                            </p>
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleEditSkillClick(skill)
+                                                }
+                                            >
+                                                Edit
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleDeleteSkill(skill._id)
+                                                }
+                                                disabled={
+                                                    deletingSkillId === skill._id
+                                                }
+                                            >
+                                                {deletingSkillId === skill._id
+                                                    ? "Deleting..."
+                                                    : "Delete"}
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+
+                            </div>
+
+                        ) : (
+                            <p>You haven't added any teaching skills yet.</p>
+                        )}
+
+                        <small>
+                            You can add up to 10 teaching skills.
+                        </small>
+                    </>
+                )}
 
             </section>
 

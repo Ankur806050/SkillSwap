@@ -8,6 +8,7 @@ import authRouter from "./routes/auth.routes.js";
 import userRouter from "./routes/users.routes.js";
 
 import collegeRoutes from "./routes/college.routes.js";
+import skillsRoutes from "./routes/skills.routes.js";
 
 
 
@@ -25,6 +26,7 @@ app.use(cookieParser());
 
 // Routes
 app.use("/api/colleges", collegeRoutes);
+app.use("/api/skills", skillsRoutes);
 app.use("/api/auth",authRouter);
 app.use("/api/users",userRouter);
 app.get("/", (req, res) => {

@@ -227,7 +227,7 @@ export const verifyEmail = asyncHandler(async(req,res) => {
   await otpRecord.deleteOne();
 
   // Generate JWT
-  const token = generateJwtToken(userExist._id);
+  const token = await generateJwtToken(userExist._id);
 
   // Set the cookie
   res.cookie("accessToken", token, {

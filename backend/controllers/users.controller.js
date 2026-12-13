@@ -1,6 +1,7 @@
 
 import User from "../models/User.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import skillCatalogue from "../config/skillCatalogue.js";
 
 // Function to return current user's complete profile
 export const getMyProfile = asyncHandler(async (req, res) => {
@@ -317,5 +318,255 @@ export const updateAvailability = asyncHandler(async (req, res) => {
         success: true,
         message: "Availability updated successfully",
         data: updatedUser.availability
+    });
+});
+
+// Function to add a teaching skill
+export const addTeachingSkill = asyncHandler(async (req, res) => {
+    const userId = req.user.userId;
+    const { subjectId, topicId, level, description = "" } = req.body;
+
+    // 1. Validate required fields
+    if (!subjectId || !topicId || !level) {
+        return res.status(400).json({
+            success: false,
+            message: "Subject, topic and level are required"
+        });
+    }
+
+    // 2. Validate subject and topic using catalogue
+    const subject = skillCatalogue.find(
+        (item) => item.id === subjectId
+    );
+
+    if (!subject) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid subject selected"
+        });
+    }
+
+    const topic = subject.topics.find(
+        (item) => item.id === topicId
+    );
+
+    if (!topic) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid topic selected for this subject"
+        });
+    }
+
+    // 3. Validate level
+    const allowedLevels = ["beginner", "intermediate", "advanced"];
+
+    if (!allowedLevels.includes(level)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid proficiency level"
+        });
+    }
+
+    // 4. Validate description
+    if (typeof description !== "string" || description.trim().length > 300) {
+        return res.status(400).json({
+            success: false,
+            message: "Description must be a string of at most 300 characters"
+        });
+    }
+
+    // 5. Fetch user
+    const user = await User.findById(userId);
+
+    if (!user) {
+        const error = new Error("User not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // 6. Check maximum skills
+    if (user.teachSkills.length >= 10) {
+        return res.status(400).json({
+            success: false,
+            message: "You can add a maximum of 10 teaching skills"
+        });
+    }
+
+    // 7. Prevent duplicate subject-topic combinations
+    const alreadyExists = user.teachSkills.some(
+        (skill) =>
+            skill.subjectId === subjectId &&
+            skill.topicId === topicId
+    );
+
+    if (alreadyExists) {
+        return res.status(409).json({
+            success: false,
+            message: "This teaching skill already exists"
+        });
+    }
+
+    // 8. Add skill
+    user.teachSkills.push({
+        subjectId,
+        topicId,
+        level,
+        description: description.trim()
+    });
+
+    await user.save();
+
+    const addedSkill = user.teachSkills[user.teachSkills.length - 1];
+
+    return res.status(201).json({
+        success: true,
+        message: "Teaching skill added successfully",
+        data: addedSkill
+    });
+});
+
+// Function to update a teaching skill
+export const updateTeachingSkill = asyncHandler(async (req, res) => {
+    const userId = req.user.userId;
+    const { skillId } = req.params;
+    const { subjectId, topicId, level, description } = req.body;
+
+    // 1. Fetch user
+    const user = await User.findById(userId);
+
+    if (!user) {
+        const error = new Error("User not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // 2. Find skill by its subdocument ID
+    const skill = user.teachSkills.id(skillId);
+
+    if (!skill) {
+        return res.status(404).json({
+            success: false,
+            message: "Teaching skill not found"
+        });
+    }
+
+    // 3. Validate subject and topic if provided
+    const newSubjectId = subjectId ?? skill.subjectId;
+    const newTopicId = topicId ?? skill.topicId;
+
+    const subject = skillCatalogue.find(
+        (item) => item.id === newSubjectId
+    );
+
+    if (!subject) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid subject selected"
+        });
+    }
+
+    const topic = subject.topics.find(
+        (item) => item.id === newTopicId
+    );
+
+    if (!topic) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid topic selected for this subject"
+        });
+    }
+
+    // 4. Validate level
+    if (
+        level !== undefined &&
+        !["beginner", "intermediate", "advanced"].includes(level)
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid proficiency level"
+        });
+    }
+
+    // 5. Validate description
+    if (description !== undefined) {
+        if (
+            typeof description !== "string" ||
+            description.trim().length > 300
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Description must be a string of at most 300 characters"
+            });
+        }
+    }
+
+    // 6. Prevent duplicate subject-topic combinations
+    const duplicate = user.teachSkills.some(
+        (item) =>
+            item._id.toString() !== skillId &&
+            item.subjectId === newSubjectId &&
+            item.topicId === newTopicId
+    );
+
+    if (duplicate) {
+        return res.status(409).json({
+            success: false,
+            message: "This teaching skill already exists"
+        });
+    }
+
+    // 7. Update fields
+    skill.subjectId = newSubjectId;
+    skill.topicId = newTopicId;
+
+    if (level !== undefined) {
+        skill.level = level;
+    }
+
+    if (description !== undefined) {
+        skill.description = description.trim();
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+        success: true,
+        message: "Teaching skill updated successfully",
+        data: skill
+    });
+});
+
+// Function to delete a teaching skill
+export const deleteTeachingSkill = asyncHandler(async (req, res) => {
+    const userId = req.user.userId;
+    const { skillId } = req.params;
+
+    // 1. Fetch user
+    const user = await User.findById(userId);
+
+    if (!user) {
+        const error = new Error("User not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // 2. Find skill
+    const skill = user.teachSkills.id(skillId);
+
+    if (!skill) {
+        return res.status(404).json({
+            success: false,
+            message: "Teaching skill not found"
+        });
+    }
+
+    // 3. Delete skill
+    skill.deleteOne();
+
+    await user.save();
+
+    return res.status(200).json({
+        success: true,
+        message: "Teaching skill deleted successfully"
     });
 });

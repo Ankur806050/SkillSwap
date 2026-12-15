@@ -11,6 +11,8 @@ import VerifyResetOtp from "./pages/auth/VerifyResetOtp";
 import SetNewPassword from "./pages/auth/SetNewPassword";
 import Dashboard from "./pages/Dashboard";
 import MyProfile from "./pages/MyProfile";
+import TeacherSearch from "./pages/TeacherSearch";
+import PublicProfile from "./pages/PublicProfile";
 
 function App() {
     return (
@@ -23,12 +25,15 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
             <Route path="/set-new-password" element={<SetNewPassword />} />
+            <Route path="/profile/:userId" element={<PublicProfile />}/>
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/my-profile" element={<MyProfile />} />
+                <Route path="/discover" element={<TeacherSearch />} />
             </Route>
+
         </Routes>
     );
 }

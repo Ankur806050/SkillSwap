@@ -124,14 +124,10 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    preferredModes: {
-      type: [
-        {
-          type: String,
-          enum: ["online", "offline"],
-        },
-      ],
-      default: [],
+    preferredMode: {
+      type: String,
+      enum: ["online", "offline", "hybrid"],
+      default: "online",
     },
 
     // System-managed teaching ratings

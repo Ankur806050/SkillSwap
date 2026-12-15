@@ -33,7 +33,8 @@ const timeToMinutes = (time) => {
 const getProfileForm = (user) => ({
     bio: user.bio || "",
     avatarUrl: user.avatarUrl || "",
-    languages: (user.languages || []).join(", ")
+    languages: (user.languages || []).join(", "),
+    preferredMode: user.preferredMode || "online"
 });
 
 // Initial teaching skill form
@@ -50,7 +51,8 @@ const MyProfile = () => {
     const [profileForm, setProfileForm] = useState({
         bio: "",
         avatarUrl: "",
-        languages: ""
+        languages: "",
+        preferredMode: "online"
     });
 
     const [availability, setAvailability] = useState([]);
@@ -134,7 +136,8 @@ const MyProfile = () => {
             const response = await api.patch("/users/me", {
                 bio: profileForm.bio,
                 avatarUrl: profileForm.avatarUrl,
-                languages
+                languages,
+                preferredMode: profileForm.preferredMode
             });
 
             const updatedUser = response.data.data;
@@ -595,6 +598,28 @@ const MyProfile = () => {
                             </small>
                         </div>
 
+                        <div>
+                            <label htmlFor="preferredMode">
+                                Preferred Teaching & Learning Mode
+                            </label>
+
+                            <select
+                                id="preferredMode"
+                                name="preferredMode"
+                                value={profileForm.preferredMode}
+                                onChange={handleProfileChange}
+                                required
+                            >
+                                <option value="online">Online</option>
+                                <option value="offline">Offline</option>
+                                <option value="hybrid">Hybrid</option>
+                            </select>
+
+                            <small>
+                                Select how you prefer to teach and learn.
+                            </small>
+                        </div>
+
                         <button type="submit" disabled={savingProfile}>
                             {savingProfile ? "Saving..." : "Save Changes"}
                         </button>
@@ -623,6 +648,16 @@ const MyProfile = () => {
                                 {profile.languages?.length
                                     ? profile.languages.join(", ")
                                     : "No languages added yet."}
+                            </p>
+                        </div>
+
+                        <div>
+                            <label>Preferred Mode</label>
+                            <p>
+                                {profile.preferredMode
+                                    ? profile.preferredMode.charAt(0).toUpperCase() +
+                                    profile.preferredMode.slice(1)
+                                    : "Not selected"}
                             </p>
                         </div>
                     </div>

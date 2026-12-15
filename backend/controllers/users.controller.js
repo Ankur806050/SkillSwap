@@ -26,7 +26,7 @@ export const getMyProfile = asyncHandler(async (req, res) => {
 export const updateMyProfile = asyncHandler(async (req, res) => {
     const userId = req.user.userId;
 
-    const { bio, avatarUrl, languages } = req.body;
+    const { bio, avatarUrl, languages,preferredMode } = req.body;
 
     const updateFields = {};
 
@@ -127,6 +127,22 @@ export const updateMyProfile = asyncHandler(async (req, res) => {
 
         updateFields.languages = [...uniqueLanguages.values()];
     }
+    // Validate preferred mode
+    if (preferredMode !== undefined && preferredMode !== null) {
+        const allowedModes = ["online", "offline", "hybrid"];
+
+        if (
+            typeof preferredMode !== "string" ||
+            !allowedModes.includes(preferredMode)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid preferred mode."
+            });
+        }
+
+        updateFields.preferredMode = preferredMode;
+    }
 
     // 4. Check whether anything needs updating
     if (Object.keys(updateFields).length === 0) {
@@ -177,7 +193,7 @@ export const getPublicProfile = asyncHandler(async (req, res) => {
     // 2. Fetch public profile
     const user = await User.findById(userId)
         .select(
-            "name bio avatarUrl teachSkills languages collegeId department studyYear teachingRatingAverage teachingRatingCount"
+            "name bio avatarUrl teachSkills languages collegeId department studyYear teachingRatingAverage teachingRatingCount preferredMode availability"
         )
         .populate("collegeId", "name code city state")
         .lean();

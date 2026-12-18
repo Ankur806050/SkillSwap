@@ -10,6 +10,10 @@ import discoveryRoutes from "./routes/discovery.routes.js";
 
 import collegeRoutes from "./routes/college.routes.js";
 import skillsRoutes from "./routes/skills.routes.js";
+import sessionRequestRoutes from "./routes/sessionRequest.routes.js";
+import sessionRoutes from "./routes/session.routes.js";
+import reviewRoutes from "./routes/review.routes.js";
+import creditRoutes from "./routes/credit.routes.js";
 
 
 
@@ -31,6 +35,10 @@ app.use("/api/skills", skillsRoutes);
 app.use("/api/auth",authRouter);
 app.use("/api/users",userRouter);
 app.use("/api/discovery", discoveryRoutes);
+app.use("/api/session-requests", sessionRequestRoutes);
+app.use("/api/sessions", sessionRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/credits", creditRoutes);
 app.get("/", (req, res) => {
     res.send("SkillSwap API is running");
 });

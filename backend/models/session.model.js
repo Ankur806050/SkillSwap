@@ -21,6 +21,13 @@ const scheduleProposalSchema = new mongoose.Schema(
             max: 240
         },
 
+        venue: {
+            type: String,
+            trim: true,
+            maxlength: 300,
+            default: ""
+        },
+
         message: {
             type: String,
             trim: true,
